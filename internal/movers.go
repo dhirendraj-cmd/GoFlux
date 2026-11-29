@@ -1,4 +1,4 @@
-package srcdirs
+package internal
 
 import (
 	"fmt"
@@ -9,6 +9,9 @@ import (
 
 
 func moveFromSrc(srcDir string){
+
+	var listOfFilesToCopy []string
+
 	fmt.Println(srcDir)
 	// files, err:=os.ReadDir(srcDir)
 	abs, _:=filepath.Abs(srcDir)
@@ -21,8 +24,10 @@ func moveFromSrc(srcDir string){
 	}
 
 	for _, file := range files{
-		fmt.Println("file name: ", file.Name(), file.IsDir())
+		listOfFilesToCopy = append(listOfFilesToCopy, file.Name())
 	}
+
+	fmt.Println(listOfFilesToCopy)
 }
 
 

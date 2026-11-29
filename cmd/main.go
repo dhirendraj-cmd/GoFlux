@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"github.com/dhirendraj-cmd/multiFiles-copying-project/internal/srcdirs"
+	"github.com/dhirendraj-cmd/multiFiles-copying-project/internal"
 )
 
 
@@ -24,7 +24,7 @@ func main(){
 	fmt.Println("full src dir: ", readSrc)
 
 	// calling movers func
-	srcdirs.CallMoveFromSrc(readSrc)
+	internal.CallMoveFromSrc(readSrc)
 
 
 	// get dest directry details

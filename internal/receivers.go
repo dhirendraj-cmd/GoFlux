@@ -1,4 +1,4 @@
-package destdirs
+package internal
 
 import "fmt"
 
