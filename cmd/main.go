@@ -16,7 +16,16 @@ func main(){
 		log.Fatal(err)
 	}
 
-	fmt.Println(paths.SrcDir)
-	fmt.Println(paths.DestDir)
+	lstsOfFiles, err := internal.MoveFiles(paths.SrcDir)
+	if err!=nil{
+		log.Fatal(err)
+	}
+
+	cnt, err := internal.CopyFunc(paths.SrcDir, paths.DestDir, lstsOfFiles)
+	if err!=nil{
+		log.Fatal(err)
+	}
+
+	fmt.Printf("Total %v files are copied successfully\n", cnt)
 
 }
