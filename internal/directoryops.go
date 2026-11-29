@@ -85,12 +85,14 @@ func ReadInputs(dip DirectoryInput) (DirectoryPaths, error){
 	}
 	fmt.Println("Source Directory is: ", srcDir)
 
-
+	fmt.Println()
+	
 	destDir, err := dip.createDestDir()
 	if err!=nil{
 		return DirectoryPaths{}, fmt.Errorf("failed to read destination directory: %w", err)
 	}
 	fmt.Println("Destination Directory is: ", destDir)
+	fmt.Println()
 
 	paths := DirectoryPaths{
 		SrcDir: srcDir,

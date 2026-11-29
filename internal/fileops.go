@@ -26,7 +26,7 @@ func copyAllFiles(srcPath string, destPath string) error {
 	)
 	if err != nil {
 		if os.IsExist(err) {
-			fmt.Printf("file already exists, skipping: %s", destPath)
+			fmt.Printf("file already exists, skipping: %s", filepath.Base(destPath))
 			return nil
 		}
 		return fmt.Errorf("failed to create destination file: %w", err)
@@ -68,6 +68,7 @@ func copyEachFile(srcDir string, destDir string, filesToCopy []string) (int, err
 		if err!=nil{
 			return cnt, fmt.Errorf("Error while copying files %w", err)
 		}
+		fmt.Println("Copying ", filepath.Base(srcPath))
 		cnt++
 		if cnt==1{
 			fmt.Printf("%v file is copied till now \n", cnt)
