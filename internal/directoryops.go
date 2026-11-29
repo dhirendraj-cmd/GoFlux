@@ -8,15 +8,15 @@ import (
 	"strings"
 )
 
-type FileSystem interface {
+type DirectoryInput interface {
 	readSrcDir() string
 	createDestDir() string
 }
 
-type fileSystemData struct{}
+type dirInputData struct{}
 
 
-func (f fileSystemData) readSrcDir() string {
+func (d dirInputData) readSrcDir() string {
 	homeDir, _ := os.UserHomeDir()
 
 	fmt.Print("Enter Source Dir: ")
@@ -31,7 +31,7 @@ func (f fileSystemData) readSrcDir() string {
 }
 
 
-func (f fileSystemData) createDestDir() string{
+func (d dirInputData) createDestDir() string{
 	homeDir, _ := os.UserHomeDir()
 
 	fmt.Print("Enter Destination Dir: ")
@@ -46,10 +46,12 @@ func (f fileSystemData) createDestDir() string{
 }
 
 
-func Organiser(fs FileSystem) {
-	srcDir := fs.readSrcDir()
+func ReadSrcInput(dip DirectoryInput) {
+	srcDir := dip.readSrcDir()
 	fmt.Println("Entered Src Directory is: ", srcDir)
-	
-	destDir := fs.createDestDir()
+}
+
+func ReadDestInput(dip DirectoryInput){
+	destDir := dip.createDestDir()
 	fmt.Println("Entered Destination Directory is: ", destDir)
 }

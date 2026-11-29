@@ -7,8 +7,11 @@ import (
 
 
 func main(){
-	readSrc := internal.NewFileSystem()
-	internal.Organiser(readSrc)
+	readSrc := internal.NewDirectoryInput()
+	internal.ReadSrcInput(readSrc)
+
+	readDest := internal.NewDirectoryInput()
+	internal.ReadDestInput(readDest)
 
 
 
