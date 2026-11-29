@@ -15,6 +15,11 @@ type DirectoryInput interface {
 
 type dirInputData struct{}
 
+type DirectoryPaths struct{
+	SrcDir string
+	DestDir string
+}
+
 
 func (d dirInputData) readSrcDir() (string, error) {
 	homeDir, _ := os.UserHomeDir()
@@ -31,10 +36,16 @@ func (d dirInputData) readSrcDir() (string, error) {
 	readSrc = filepath.Join(homeDir, readSrc)
 
 	// check if source exists or not
-	if _, err := os.Stat(readSrc); os.IsNotExist(err){
-		if err!=nil{
-			return "", err
+	info, err := os.Stat(readSrc)
+	if err!=nil{
+		if os.IsNotExist(err){
+			return "", fmt.Errorf("directory does not exist: %s", readSrc)
 		}
+		return "", err
+	}
+
+	if !info.IsDir(){
+		return "", fmt.Errorf("path is not a directory: %s", readSrc)
 	}
 
 	return readSrc, nil
@@ -67,19 +78,24 @@ func (d dirInputData) createDestDir() (string, error){
 }
 
 
-func ReadInputs(dip DirectoryInput) error{
+func ReadInputs(dip DirectoryInput) (DirectoryPaths, error){
 	srcDir, err := dip.readSrcDir()
 	if err!=nil{
-		return fmt.Errorf("failed to read source directory: %w", err)
+		return DirectoryPaths{}, fmt.Errorf("failed to read source directory: %w", err)
 	}
 	fmt.Println("Source Directory is: ", srcDir)
 
 
 	destDir, err := dip.createDestDir()
 	if err!=nil{
-		return fmt.Errorf("failed to read destination directory: %w", err)
+		return DirectoryPaths{}, fmt.Errorf("failed to read destination directory: %w", err)
 	}
 	fmt.Println("Destination Directory is: ", destDir)
 
-	return nil
+	paths := DirectoryPaths{
+		SrcDir: srcDir,
+		DestDir: destDir,
+	}
+
+	return paths, nil
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 
 	"github.com/dhirendraj-cmd/multiFiles-copying-project/internal"
@@ -9,8 +10,13 @@ import (
 
 func main(){
 	dip := internal.NewDirectoryInput()
-	if err := internal.ReadInputs(dip); err!=nil{
+	
+	paths, err := internal.ReadInputs(dip)
+	if err!=nil{
 		log.Fatal(err)
 	}
+
+	fmt.Println(paths.SrcDir)
+	fmt.Println(paths.DestDir)
 
 }
