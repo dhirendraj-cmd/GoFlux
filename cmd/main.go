@@ -1,31 +1,33 @@
 package main
 
-import (
-	"fmt"
-	"log"
+import "github.com/dhirendraj-cmd/multiFiles-copying-project/ui"
 
-	"github.com/dhirendraj-cmd/multiFiles-copying-project/internal"
-)
+// "fmt"
+// "log"
+
+// "github.com/dhirendraj-cmd/multiFiles-copying-project/internal"
 
 
 func main(){
-	dip := internal.NewDirectoryInput()
+	// dip := internal.NewDirectoryInput()
 	
-	paths, err := internal.ReadInputs(dip)
-	if err!=nil{
-		log.Fatal(err)
-	}
+	// paths, err := internal.ReadInputs(dip)
+	// if err!=nil{
+	// 	log.Fatal(err)
+	// }
 
-	lstsOfFiles, err := internal.MoveFiles(paths.SrcDir)
-	if err!=nil{
-		log.Fatal(err)
-	}
+	// lstsOfFiles, err := internal.MoveFiles(paths.SrcDir)
+	// if err!=nil{
+	// 	log.Fatal(err)
+	// }
 
-	cnt, err := internal.CopyFunc(paths.SrcDir, paths.DestDir, lstsOfFiles)
-	if err!=nil{
-		log.Fatal(err)
-	}
+	// cnt, err := internal.CopyFunc(paths.SrcDir, paths.DestDir, lstsOfFiles)
+	// if err!=nil{
+	// 	log.Fatal(err)
+	// }
 
-	fmt.Printf("Total %v files are copied successfully\n", cnt)
+	// fmt.Printf("Total %v files are copied successfully\n", cnt)
+
+	ui.Run()
 
 }
