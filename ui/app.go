@@ -49,6 +49,8 @@ func Run(){
 
 	label := widget.NewLabel("No Files Selected")
 
+
+	// selecting files from source
 	srcBrowserBtn := widget.NewButton("Select Files", func ()  {
 		gofiledialog.ShowOpen(func (selectedFilesList []string, err error)  {
 			if err!=nil{
@@ -79,22 +81,29 @@ func Run(){
 		)
 	})
 
+
+	// selecting destination folder
 	destSelectBtn := widget.NewButton("Select Destination", func ()  {
-		dialog.ShowFolderOpen(func(uri fyne.ListableURI, err error) {
+		gofiledialog.ShowFolder(func(paths []string, err error) {
 			if err!=nil{
 				dialog.ShowError(err, fluxWindow)
 				return
 			}
 
-			if uri==nil{
+			if len(paths) == 0 {
 				return
 			}
 
-			destFolder = uri.Path()
+			destFolder = paths[0]
 
-		}, fluxWindow)
+		}, fluxWindow,
+			gofiledialog.WithTitle("Select Destination Folder"),
+	)
+		
 	})
 
+
+	// calling copy function
 	copyBtn := widget.NewButton("Copy", func ()  {
 		cnt, err := copyFilesFunc(srcFolder, destFolder, filesToCopy, fluxWindow)
 		if err != nil {
@@ -104,7 +113,7 @@ func Run(){
 		fmt.Println("Copied", cnt, "files")
 	})
 
-	grid := container.NewGridWrap(fyne.NewSize(150, 50), srcBrowserBtn, destSelectBtn, copyBtn)
+	grid := container.NewGridWrap(fyne.NewSize(250, 100), srcBrowserBtn, destSelectBtn, copyBtn)
 
 
 	fluxWindow.SetContent(grid)
