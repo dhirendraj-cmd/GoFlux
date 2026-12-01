@@ -2,43 +2,74 @@ package ui
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
+	"github.com/dhirendraj-cmd/multiFiles-copying-project/internal"
 	"github.com/wierdling/gofiledialog"
 )
 
+
+func copyFilesFunc(srcFolder string, destFolder string, filesToCopy []string, fluxWindow fyne.Window) (int, error) {
+		if destFolder == "" {
+			dialog.ShowError(fmt.Errorf("no destination selected"), fluxWindow)
+			return 1, fmt.Errorf("no destination selected")
+		}
+
+		// Your copy logic here — this READS destFolder
+		fmt.Println("Copying to:", destFolder)
+
+		cnt, err := internal.CopyFunc(srcFolder, destFolder, filesToCopy)
+		if err!=nil{
+			dialog.ShowError(fmt.Errorf("Error while copying files %w", err), fluxWindow)
+			return 1, fmt.Errorf("Error while copying files %w", err)
+		}
+
+		if cnt>0{
+			dialog.ShowInformation("Success", fmt.Sprintf("Copied %d file(s) to %s", cnt, destFolder), fluxWindow)
+		}
+
+		return 0, nil
+	}
 
 
 
 func Run(){
 	
+	var filesToCopy []string
+	var srcFolder string
 	var destFolder string
 
-	fluxApp := app.New()
+	fluxApp := app.NewWithID("com.dhirendra.goflux")
 	fluxWindow := fluxApp.NewWindow("GoFlux")
 
 	label := widget.NewLabel("No Files Selected")
 
 	srcBrowserBtn := widget.NewButton("Select Files", func ()  {
-		gofiledialog.ShowOpen(func (paths []string, err error)  {
+		gofiledialog.ShowOpen(func (selectedFilesList []string, err error)  {
 			if err!=nil{
 				dialog.ShowError(err, fluxWindow)
 				return
 			}
 
-			if len(paths) == 0{
+			if len(selectedFilesList) == 0{
 				label.SetText("Cancelled")
 				return
 			}
 
-			label.SetText(fmt.Sprintf("Selected %d files(s)", len(paths)))
-			for _, i := range paths{
-				fmt.Println(i)
+
+			label.SetText(fmt.Sprintf("Selected %d files(s)", len(selectedFilesList)))
+
+			for _, i := range selectedFilesList{
+				filesToCopy = append(filesToCopy, filepath.Base(i))
 			}
+
+			srcFolder = filepath.Dir(selectedFilesList[0])
+
 		}, fluxWindow,
 			gofiledialog.WithTitle("Choose Files "),
 			gofiledialog.WithMultiSelect(true),
@@ -64,17 +95,13 @@ func Run(){
 		}, fluxWindow)
 	})
 
-	copyBtn := widget.NewButton("Copy", func() {
-		if destFolder == "" {
-			dialog.ShowError(fmt.Errorf("no destination selected"), fluxWindow)
+	copyBtn := widget.NewButton("Copy", func ()  {
+		cnt, err := copyFilesFunc(srcFolder, destFolder, filesToCopy, fluxWindow)
+		if err != nil {
+			dialog.ShowError(err, fluxWindow)
 			return
 		}
-
-		// Your copy logic here — this READS destFolder
-		fmt.Println("Copying to:", destFolder)
-		// for _, src := range selectedFiles {
-		//     copyFile(src, filepath.Join(destFolder, filepath.Base(src)))
-		// }
+		fmt.Println("Copied", cnt, "files")
 	})
 
 	grid := container.NewGridWrap(fyne.NewSize(150, 50), srcBrowserBtn, destSelectBtn, copyBtn)
