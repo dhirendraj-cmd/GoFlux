@@ -105,12 +105,11 @@ func Run(){
 
 	// calling copy function
 	copyBtn := widget.NewButton("Copy", func ()  {
-		cnt, err := copyFilesFunc(srcFolder, destFolder, filesToCopy, fluxWindow)
+		_, err := copyFilesFunc(srcFolder, destFolder, filesToCopy, fluxWindow)
 		if err != nil {
 			dialog.ShowError(err, fluxWindow)
 			return
 		}
-		fmt.Println("Copied", cnt, "files")
 	})
 
 	grid := container.NewGridWrap(fyne.NewSize(250, 100), srcBrowserBtn, destSelectBtn, copyBtn)
