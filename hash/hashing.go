@@ -12,6 +12,8 @@ import (
 
 
 func HashFiles(srcFile string) error {
+
+	// its  returning error from here now
 	fmt.Println("ENTERING in HASHING territory")
 	f, err := os.Open(filepath.Base(srcFile))
 	if err!=nil{

@@ -18,8 +18,8 @@ func copyAllFiles(srcPath string, destPath string) error {
 	}
 	fmt.Println(">>>>>>>>>>>>>>>>>>>>>>", srcFile)
 	fmt.Println("filename >>>>", srcFile.Name())
-	hash.HashFiles(srcFile.Name())
-	_, err = fmt.Println("HASHED CALLED")
+	err = hash.HashFiles(srcFile.Name())
+	fmt.Println("HASHED CALLED")
 	if err!=nil{
 		return fmt.Errorf("Error while opening file for hashing %w", err)
 	}
@@ -94,6 +94,7 @@ func copyEachFile(srcDir string, destDir string, filesToCopy []string) (int, err
 func CopyFunc(srcDir string, destDir string, filesToCopy []string) (int, error){
 	cnt, err := copyEachFile(srcDir, destDir, filesToCopy)
 	if err!=nil{
+		fmt.Println("Error in hashig in copyfunc")
 		return 1, fmt.Errorf("Error while copying files %w", err)
 	}
 
