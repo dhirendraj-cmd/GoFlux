@@ -105,8 +105,8 @@ func Run(){
 
 	// calling copy function
 	copyBtn := widget.NewButton("Copy", func ()  {
-		_, err := copyFilesFunc(srcFolder, destFolder, filesToCopy, fluxWindow)
-		if err != nil {
+		nos, err := copyFilesFunc(srcFolder, destFolder, filesToCopy, fluxWindow)
+		if err != nil && nos==1 {
 			dialog.ShowError(err, fluxWindow)
 			return
 		}

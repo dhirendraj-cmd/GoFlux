@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"github.com/dhirendraj-cmd/multiFiles-copying-project/hash"
 )
 
 
@@ -14,6 +15,13 @@ func copyAllFiles(srcPath string, destPath string) error {
 	srcFile, err := os.Open(srcPath)
 	if err!=nil{
 		return fmt.Errorf("failed to open source file: %w", err)
+	}
+	fmt.Println(">>>>>>>>>>>>>>>>>>>>>>", srcFile)
+	fmt.Println("filename >>>>", srcFile.Name())
+	hash.HashFiles(srcFile.Name())
+	_, err = fmt.Println("HASHED CALLED")
+	if err!=nil{
+		return fmt.Errorf("Error while opening file for hashing %w", err)
 	}
 	defer srcFile.Close()
 
