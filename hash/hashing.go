@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 )
 
 
@@ -15,7 +14,7 @@ func HashFiles(srcFile string) error {
 
 	// its  returning error from here now
 	fmt.Println("ENTERING in HASHING territory")
-	f, err := os.Open(filepath.Base(srcFile))
+	f, err := os.Open(srcFile)
 	if err!=nil{
 		fmt.Println("Error while opening file for hashing", err)
 		return fmt.Errorf("Error while opening file for hashing %w", err)
