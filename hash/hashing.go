@@ -8,9 +8,15 @@ import (
 )
 
 
+type Hashing interface{
+	CreateHash() error
+	CheckIdentical() error
+}
 
 
-func HashFiles(srcFile string) error {
+
+
+func CreateHash(srcFile string) error {
 
 	// its  returning error from here now
 	fmt.Println("ENTERING in HASHING territory")
@@ -29,7 +35,11 @@ func HashFiles(srcFile string) error {
 		return fmt.Errorf("Error while hashing a file %v", f)
 	}
 
-	fmt.Printf("%x\n", hashFile.Sum(nil))
+	fmt.Println("HASH.HASH >>>>>>>>>>>>>>>> ", hashFile.BlockSize())
+
+	
+	checkSum := hashFile.Sum(nil)
+	fmt.Printf("%x\n", checkSum)
 
 	return nil
 }

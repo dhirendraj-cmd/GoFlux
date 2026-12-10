@@ -11,15 +11,13 @@ import (
 
 
 func copyAllFiles(srcPath string, destPath string) error {
+	
 	// open source file
 	srcFile, err := os.Open(srcPath)
 	if err!=nil{
 		return fmt.Errorf("failed to open source file: %w", err)
 	}
-	fmt.Println(">>>>>>>>>>>>>>>>>>>>>>", srcFile)
-	fmt.Println("filename >>>>", srcFile.Name())
-	err = hash.HashFiles(srcFile.Name())
-	fmt.Println("HASHED CALLED")
+	err = hash.CreateHash(srcFile.Name())
 	if err!=nil{
 		return fmt.Errorf("Error while opening file for hashing %w", err)
 	}
