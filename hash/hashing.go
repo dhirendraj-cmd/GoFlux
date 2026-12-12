@@ -1,19 +1,32 @@
 package hash
 
 import (
-	"fmt"
+
 )
 
 
-func ProcessFileHashing(refPath string, targetPath string) (bool, error) {
+func ProcessFileHashing(refPath string, targetPath string) error {
 	expectedHex, err := ComputeHash(refPath)
 	if err!=nil{
-		return false, fmt.Errorf("Error computing hash %w", err)
+		return err
 	}
 
+	boolVal, err := isFileExists(targetPath)
+	if err!=nil{
+		return err
+	}
 
-	if isFileExists(targetPath) == false{
+	if boolVal == true{
+		// actualHex, err := ComputeHash(targetPath)
+		// if err!=nil{
+		// 	return err
+		// }
+
+		VerifyHash(expectedHex, targetPath)
 		
 	}
+
+	return nil
+
 }
 
