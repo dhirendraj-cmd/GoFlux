@@ -17,11 +17,6 @@ func ProcessFileHashing(refPath string, targetPath string) error {
 	}
 
 	if boolVal == true{
-		// actualHex, err := ComputeHash(targetPath)
-		// if err!=nil{
-		// 	return err
-		// }
-
 		VerifyHash(expectedHex, targetPath)
 		
 	}

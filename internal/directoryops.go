@@ -93,6 +93,7 @@ func ReadInputs(dip DirectoryInput) (DirectoryPaths, error){
 	}
 	fmt.Println("Destination Directory is: ", destDir)
 	fmt.Println()
+	
 
 	paths := DirectoryPaths{
 		SrcDir: srcDir,
