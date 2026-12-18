@@ -1,10 +1,12 @@
 package internal
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+
 	"github.com/dhirendraj-cmd/multiFiles-copying-project/hash"
 )
 
@@ -15,6 +17,27 @@ func copyAllFiles(srcPath string, destPath string) error {
 	srcFile, err := os.Open(srcPath)
 	if err!=nil{
 		return fmt.Errorf("failed to open source file: %w", err)
+	}
+
+	var (
+		ErrCompute = errors.New("compute error")
+		ErrFile    = errors.New("file error")
+		ErrVerify  = errors.New("verify error")
+	)
+
+
+	res, err := hash.ProcessFileHashing(srcFile.Name(), destPath)
+	if err != nil{
+		switch{
+		case errors.Is(err, ErrCompute):
+			fmt.Println("Computation Error")
+		case errors.Is(err, ErrFile):
+        	fmt.Println("File Exist Error")
+		case errors.Is(err, ErrVerify):
+        	fmt.Println("Verification Error")
+		default:
+			fmt.Println("Unknown error")
+		}
 	}
 
 

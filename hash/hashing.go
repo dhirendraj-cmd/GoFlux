@@ -1,20 +1,29 @@
 package hash
 
 import (
-
+	"errors"
+	"fmt"
 )
 
 
+var (
+	ErrCompute = errors.New("compute error")
+	ErrFile    = errors.New("file error")
+	ErrVerify  = errors.New("verify error")
+)
+
 
 func ProcessFileHashing(refPath string, targetPath string) (string, error) {
+
+
 	expectedHex, err := ComputeHash(refPath)
 	if err != nil{
-		return "computeErr", err
+		return "computeErr", fmt.Errorf("hashing %s: %w", refPath, ErrCompute)
 	}
 
 	exists, err := isFileExists(targetPath)
 	if err != nil{
-		return "fileErr", err
+		return "fileErr", fmt.Errorf("hashing %s: %w", targetPath, ErrFile)
 	}
 
 	if !exists{
@@ -23,13 +32,13 @@ func ProcessFileHashing(refPath string, targetPath string) (string, error) {
 
 	match, err := VerifyHash(expectedHex, targetPath)
 	if err != nil{
-		return "verifyErr", err
+		return "verifyErr", fmt.Errorf("hashing %s: %w", targetPath, ErrVerify)
 	}
 	
 	if match{
 		return "Yes", nil
 	} 
-	
+
 	return "No", nil
 }
 
