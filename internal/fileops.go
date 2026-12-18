@@ -11,6 +11,13 @@ import (
 )
 
 
+var (
+	ErrCompute = errors.New("compute error")
+	ErrFile    = errors.New("file error")
+	ErrVerify  = errors.New("verify error")
+)
+
+
 func copyAllFiles(srcPath string, destPath string) error {
 
 	// open source file
@@ -19,11 +26,6 @@ func copyAllFiles(srcPath string, destPath string) error {
 		return fmt.Errorf("failed to open source file: %w", err)
 	}
 
-	var (
-		ErrCompute = errors.New("compute error")
-		ErrFile    = errors.New("file error")
-		ErrVerify  = errors.New("verify error")
-	)
 
 
 	res, err := hash.ProcessFileHashing(srcFile.Name(), destPath)
