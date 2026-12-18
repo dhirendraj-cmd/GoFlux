@@ -5,23 +5,31 @@ import (
 )
 
 
-func ProcessFileHashing(refPath string, targetPath string) error {
+
+func ProcessFileHashing(refPath string, targetPath string) (string, error) {
 	expectedHex, err := ComputeHash(refPath)
-	if err!=nil{
-		return err
+	if err != nil{
+		return "computeErr", err
 	}
 
-	boolVal, err := isFileExists(targetPath)
-	if err!=nil{
-		return err
+	exists, err := isFileExists(targetPath)
+	if err != nil{
+		return "fileErr", err
 	}
 
-	if boolVal == true{
-		VerifyHash(expectedHex, targetPath)
-		
+	if !exists{
+		return "newFile", nil
 	}
 
-	return nil
-
+	match, err := VerifyHash(expectedHex, targetPath)
+	if err != nil{
+		return "verifyErr", err
+	}
+	
+	if match{
+		return "Yes", nil
+	} 
+	
+	return "No", nil
 }
 
