@@ -32,13 +32,13 @@ func copyAllFiles(srcPath string, destPath string) error {
 	if err != nil{
 		switch{
 		case errors.Is(err, ErrCompute):
-			fmt.Println("Computation Error")
+			fmt.Errorf("Computation Error %w", ErrCompute)
 		case errors.Is(err, ErrFile):
-        	fmt.Println("File Exist Error")
+        	fmt.Errorf("File Exist Error %w", ErrFile)
 		case errors.Is(err, ErrVerify):
-        	fmt.Println("Verification Error")
+        	fmt.Errorf("Verification Error %w", ErrVerify)
 		default:
-			fmt.Println("Unknown error")
+			fmt.Errorf("Unknown error")
 		}
 	}
 
