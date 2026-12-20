@@ -6,39 +6,64 @@ import (
 )
 
 
+type FileStatus int
+
+
+const (
+    StatusComputeErr FileStatus = iota
+    StatusFileErr
+    StatusNewFile
+    StatusVerifyErr
+    StatusMatch
+    StatusNoMatch
+)
+
 var (
 	ErrCompute = errors.New("compute error")
 	ErrFile    = errors.New("file error")
 	ErrVerify  = errors.New("verify error")
 )
 
+func (s FileStatus) String() string{
+	names := [...]string{
+		"computeErr", "fileErr", "newFile",
+        "verifyErr", "Yes", "No",
+	}
 
-func ProcessFileHashing(refPath string, targetPath string) (string, error) {
+	if int(s) < len(names) {
+        return names[s]
+    }
+
+	return "unknown"
+}
+
+
+func ProcessFileHashing(refPath string, targetPath string) (FileStatus, error) {
 
 
 	expectedHex, err := ComputeHash(refPath)
 	if err != nil{
-		return "computeErr", fmt.Errorf("hashing %s: %w", refPath, ErrCompute)
+		return StatusComputeErr, fmt.Errorf("hashing %s: %w", refPath, ErrCompute)
 	}
 
 	exists, err := isFileExists(targetPath)
 	if err != nil{
-		return "fileErr", fmt.Errorf("hashing %s: %w", targetPath, ErrFile)
+		return StatusFileErr, fmt.Errorf("hashing %s: %w", targetPath, ErrFile)
 	}
 
 	if !exists{
-		return "newFile", nil
+		return StatusNewFile, nil
 	}
 
 	match, err := VerifyHash(expectedHex, targetPath)
 	if err != nil{
-		return "verifyErr", fmt.Errorf("hashing %s: %w", targetPath, ErrVerify)
+		return StatusVerifyErr, fmt.Errorf("hashing %s: %w", targetPath, ErrVerify)
 	}
 	
 	if match{
-		return "Yes", nil
+		return StatusMatch, nil
 	} 
 
-	return "No", nil
+	return StatusNoMatch, nil
 }
 
