@@ -17,34 +17,8 @@ var (
 	ErrVerify  = errors.New("verify error")
 )
 
-
-
-func copyAllFiles(srcPath string, destPath string) error {
-
-	// open source file
-	srcFile, err := os.Open(srcPath)
-	if err!=nil{
-		return fmt.Errorf("failed to open source file: %w", err)
-	}
-
-
-
-	res, err := hash.ProcessFileHashing(srcFile.Name(), destPath)
-	if err != nil{
-		switch{
-		case errors.Is(err, ErrCompute):
-			fmt.Errorf("Computation Error %w", ErrCompute)
-		case errors.Is(err, ErrFile):
-        	fmt.Errorf("File Exist Error %w", ErrFile)
-		case errors.Is(err, ErrVerify):
-        	fmt.Errorf("Verification Error %w", ErrVerify)
-		default:
-			fmt.Errorf("Unknown error")
-		}
-	}
-
-	if res == 2{
-		_, err = hash.ComputeHash(srcFile.Name())
+func hashCopyFile(srcFile *os.File, srcPath, destPath string) error{
+	_, err := hash.ComputeHash(srcFile.Name())
 		if err!=nil{
 			return fmt.Errorf("Error while opening file for hashing %w", err)
 		}
@@ -85,6 +59,35 @@ func copyAllFiles(srcPath string, destPath string) error {
 			return fmt.Errorf("failed to close destination: %w", err)
 		}
 
+	return nil
+}
+
+
+func copyAllFiles(srcPath string, destPath string) error {
+
+	// open source file
+	srcFile, err := os.Open(srcPath)
+	if err!=nil{
+		return fmt.Errorf("failed to open source file: %w", err)
+	}
+
+	res, err := hash.ProcessFileHashing(srcFile.Name(), destPath)
+	if err != nil{
+		switch{
+		case errors.Is(err, ErrCompute):
+			return fmt.Errorf("Computation Error %w", ErrCompute)
+		case errors.Is(err, ErrFile):
+        	return fmt.Errorf("File Exist Error %w", ErrFile)
+		case errors.Is(err, ErrVerify):
+        	return fmt.Errorf("Verification Error %w", ErrVerify)
+		default:
+			return fmt.Errorf("Unknown error")
+		}
+	}
+
+	switch res{
+	case 2:
+		return hashCopyFile(srcFile, srcPath, destPath)
 	}
 
 	return nil
