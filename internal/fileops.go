@@ -18,6 +18,7 @@ var (
 )
 
 
+
 func copyAllFiles(srcPath string, destPath string) error {
 
 	// open source file
@@ -42,48 +43,49 @@ func copyAllFiles(srcPath string, destPath string) error {
 		}
 	}
 
-
-	_, err = hash.ComputeHash(srcFile.Name())
-	if err!=nil{
-		return fmt.Errorf("Error while opening file for hashing %w", err)
-	}
-	defer srcFile.Close()
-
-	
-	// creates same src file at destination
-	destFile, err := os.OpenFile(
-		destPath,
-		os.O_WRONLY | os.O_CREATE | os.O_EXCL,
-		0644,
-	)
-	if err != nil {
-		if os.IsExist(err) {
-			fmt.Printf("file already exists, skipping: %s", filepath.Base(destPath))
-			return nil
+	if res == 2{
+		_, err = hash.ComputeHash(srcFile.Name())
+		if err!=nil{
+			return fmt.Errorf("Error while opening file for hashing %w", err)
 		}
-		return fmt.Errorf("failed to create destination file: %w", err)
-    }
-	defer destFile.Close()
+		defer srcFile.Close()
 
-	
-	// copying the file from src to dest
-	_, err = io.Copy(destFile, srcFile)
-	if err!=nil{
-		return fmt.Errorf("Error while copying file from src file %v to dest file %v. The Error is %w", srcPath, destPath, err)
+		
+		// creates same src file at destination
+		destFile, err := os.OpenFile(
+			destPath,
+			os.O_WRONLY | os.O_CREATE | os.O_EXCL,
+			0644,
+		)
+		if err != nil {
+			if os.IsExist(err) {
+				fmt.Printf("file already exists, skipping: %s", filepath.Base(destPath))
+				return nil
+			}
+			return fmt.Errorf("failed to create destination file: %w", err)
+		}
+		defer destFile.Close()
+
+		
+		// copying the file from src to dest
+		_, err = io.Copy(destFile, srcFile)
+		if err!=nil{
+			return fmt.Errorf("Error while copying file from src file %v to dest file %v. The Error is %w", srcPath, destPath, err)
+		}
+
+
+		// flush file metadataa to disk means copy file operations from memory to disk
+		if err := destFile.Sync(); err != nil {
+			destFile.Close()
+			return fmt.Errorf("failed to sync destination: %w", err)
+		}
+
+		// Close destination and check for errors
+		if err := destFile.Close(); err != nil {
+			return fmt.Errorf("failed to close destination: %w", err)
+		}
+
 	}
-
-
-	// flush file metadataa to disk means copy file operations from memory to disk
-	if err := destFile.Sync(); err != nil {
-        destFile.Close()
-        return fmt.Errorf("failed to sync destination: %w", err)
-    }
-
-	// Close destination and check for errors
-    if err := destFile.Close(); err != nil {
-        return fmt.Errorf("failed to close destination: %w", err)
-    }
-
 
 	return nil
 
