@@ -64,36 +64,36 @@ func hashCopyFile(srcFile *os.File, srcPath, destPath string) error{
 }
 
 
-func copyAllFiles(srcPath string, destPath string) error {
+func copyAllFiles(srcPath string, destPath string) (bool, error) {
 
 	// open source file
 	srcFile, err := os.Open(srcPath)
 	if err!=nil{
-		return fmt.Errorf("failed to open source file: %w", err)
+		return false, fmt.Errorf("failed to open source file: %w", err)
 	}
 
 	res, err := hash.ProcessFileHashing(srcFile.Name(), destPath)
 	if err != nil{
 		switch{
 		case errors.Is(err, ErrCompute):
-			return fmt.Errorf("Computation Error %w", ErrCompute)
+			return false, fmt.Errorf("Computation Error %w", ErrCompute)
 		case errors.Is(err, ErrFile):
-        	return fmt.Errorf("File Exist Error %w", ErrFile)
+        	return false, fmt.Errorf("File Exist Error %w", ErrFile)
 		case errors.Is(err, ErrVerify):
-        	return fmt.Errorf("Verification Error %w", ErrVerify)
+        	return false, fmt.Errorf("Verification Error %w", ErrVerify)
 		default:
-			return fmt.Errorf("Unknown error")
+			return false, fmt.Errorf("Unknown error")
 		}
 	}
 
 	switch res{
 		case 2:
-			return hashCopyFile(srcFile, srcPath, destPath)
+			return true, hashCopyFile(srcFile, srcPath, destPath)
 		case 4:
-			fmt.Println("File Exists and have same hash value")
+			return true, nil
 	}
 
-	return nil
+	return true, nil
 
 }
 
@@ -104,18 +104,21 @@ func copyEachFile(srcDir string, destDir string, filesToCopy []string) (int, err
 		srcPath := filepath.Join(srcDir, file)
 		destPath := filepath.Join(destDir, file)
 
-		err := copyAllFiles(srcPath, destPath)
+		isHashed, err := copyAllFiles(srcPath, destPath)
 		if err!=nil{
 			return cnt, fmt.Errorf("Error while copying files %w", err)
 		}
-		fmt.Println("Copying ", filepath.Base(srcPath))
-		cnt++
-		if cnt==1{
-			fmt.Printf("%v file is copied till now \n", cnt)
+		if isHashed{
+			fmt.Printf("%v have Same hashed value so skipping copying\n", filepath.Base(srcPath))
 		} else{
-			fmt.Printf("%v files are copied till now \n", cnt)
+			fmt.Println("Copying ", filepath.Base(srcPath))
+			cnt++
+			if cnt==1{
+				fmt.Printf("%v file is copied till now \n", cnt)
+			} else{
+				fmt.Printf("%v files are copied till now \n", cnt)
+			}
 		}
-
 
 	}
 
@@ -129,8 +132,9 @@ func CopyFunc(srcDir string, destDir string, filesToCopy []string) (int, error){
 		fmt.Println("Error in hashig in copyfunc")
 		return 1, fmt.Errorf("Error while copying files %w", err)
 	}
-
-	fmt.Println("All Files Copied")
+	if cnt>0{
+		fmt.Println("All Files Copied", cnt)
+	}
 
 	return cnt, nil
 }

@@ -29,7 +29,9 @@ func copyFilesFunc(srcFolder string, destFolder string, filesToCopy []string, fl
 			return 1, fmt.Errorf("Error while copying files %w", err)
 		}
 
-		if cnt>0{
+		if cnt==0{
+			dialog.ShowInformation("Success", fmt.Sprintf("Copied %d file(s) to %s", cnt, destFolder), fluxWindow)
+		} else if cnt>0{
 			dialog.ShowInformation("Success", fmt.Sprintf("Copied %d file(s) to %s", cnt, destFolder), fluxWindow)
 		}
 
