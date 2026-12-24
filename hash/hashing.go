@@ -39,9 +39,10 @@ func (s FileStatus) String() string{
 
 
 func ProcessFileHashing(refPath string, targetPath string) (FileStatus, error) {
+	fmt.Println("TARGET PATH>>>>>>>>>>>>>>> ", targetPath)
+	fmt.Println("REFERENCE PATH>>>>>>>>>>>>>>> ", targetPath)
 
-
-	expectedHex, err := ComputeHash(refPath)
+	expectedHash, err := ComputeHash(refPath)
 	if err != nil{
 		return StatusComputeErr, fmt.Errorf("hashing %s: %w", refPath, ErrCompute)
 	}
@@ -55,7 +56,7 @@ func ProcessFileHashing(refPath string, targetPath string) (FileStatus, error) {
 		return StatusNewFile, nil
 	}
 
-	match, err := VerifyHash(expectedHex, targetPath)
+	match, err := VerifyHash(expectedHash, targetPath)
 	if err != nil{
 		return StatusVerifyErr, fmt.Errorf("hashing %s: %w", targetPath, ErrVerify)
 	}

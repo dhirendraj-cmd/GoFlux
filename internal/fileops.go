@@ -32,16 +32,17 @@ func hashCopyFile(srcFile *os.File, srcPath, destPath string) error{
 			0644,
 		)
 		if err != nil {
-			if os.IsExist(err) {
-				fmt.Printf("file already exists, skipping: %s", filepath.Base(destPath))
-				return nil
-			}
+			// if os.IsExist(err) {
+			// 	fmt.Printf("file already exists, skipping: %s", filepath.Base(destPath))
+			// 	return nil
+			// }
 			return fmt.Errorf("failed to create destination file: %w", err)
 		}
 		defer destFile.Close()
 
 		
 		// copying the file from src to dest
+		fmt.Println("Starting copying process......")
 		_, err = io.Copy(destFile, srcFile)
 		if err!=nil{
 			return fmt.Errorf("Error while copying file from src file %v to dest file %v. The Error is %w", srcPath, destPath, err)
@@ -86,8 +87,10 @@ func copyAllFiles(srcPath string, destPath string) error {
 	}
 
 	switch res{
-	case 2:
-		return hashCopyFile(srcFile, srcPath, destPath)
+		case 2:
+			return hashCopyFile(srcFile, srcPath, destPath)
+		case 4:
+			fmt.Println("File Exists and have same hash value")
 	}
 
 	return nil
